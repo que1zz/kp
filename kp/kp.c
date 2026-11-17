@@ -4,6 +4,46 @@
 #include <math.h>
 
 
+#define STATE_NORMAL  0
+#define STATE_WARNING 1
+
+/* Прототипы функций */
+double calc_q(double x);
+int check_state(double q, double q0, double delta_q);
+void print_state(int state);
+
+int main(void)
+{
+    const double x_min = 1.0, x_max = 8.0;
+    const double q0 = 50.0, delta_q = 11.0;
+    double x = 0.0, q;
+    int state;
+
+    setlocale(LC_CTYPE, "Russian");
+
+    printf("Мониторинг давления инертного газа в реакторе.\n");
+    printf("Программа преобразует давление X в индикатор Q и определяет состояние процесса (НОРМА / ПРЕДУПРЕЖДЕНИЕ).\n");
+    printf("Введите давление X, бар (число от %.0f до %.0f): ", x_min, x_max);
+
+    if (scanf("%lf", &x) != 1) {
+        printf("Ошибка: нужно ввести число.\n");
+        return 1;
+    }
+    if (!(x >= x_min && x <= x_max)) {
+        printf("Ошибка: значение x должно быть в диапазоне от %.0f до %.0f бар.\n",
+            x_min, x_max);
+        return 1;
+    }
+
+    q = calc_q(x);
+    state = check_state(q, q0, delta_q);
+
+    printf("q = %.2f\n", q);
+    print_state(state);
+    return 0;
+}
+
+/* Преобразование показания X в индикатор Q */
 double calc_q(double x)
 {
     if (x < 2.0) {
@@ -17,38 +57,22 @@ double calc_q(double x)
     }
 }
 
-
-int check(double q, double q0, double delt_q)
+/* Определяет состояние процесса по отклонению Q от базового значения q0 */
+int check_state(double q, double q0, double delta_q)
 {
-    if (fabs(q - q0) > delt_q) {
-        return 1;
+    if (fabs(q - q0) > delta_q) {
+        return STATE_WARNING;
     }
-    return 0;
+    return STATE_NORMAL;
 }
 
-int main()
+/* Выводит название состояния */
+void print_state(int state)
 {
-    const double q0 = 50.0, delt_q = 11.0;
-    double x, q;
-
-    setlocale(LC_ALL, "Russian");
-
-    printf("Введите от 1 до 8 бар \n");
-
-    
-    if (x < 1.0 || x > 8.0) {
-        printf("Ошибка: значение x должно быть в диапазоне от 1 до 8 бар.\n");
-        return 1;
-    }
-
-    q = calc_q(x);
-    printf("q = %.2f\n", q);
-
-    if (check(q, q0, delt_q) == 1) {
+    if (state == STATE_WARNING) {
         printf("Состояние: ПРЕДУПРЕЖДЕНИЕ\n");
     }
     else {
         printf("Состояние: НОРМА\n");
     }
-    return 0;
 }
