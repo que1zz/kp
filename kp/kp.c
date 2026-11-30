@@ -14,9 +14,7 @@
 // Прототипы функций
 double calc_q(double x);
 int check_state(double q, double q0, double delta_q);
-int read_x(double* x, double x_min, double x_max);
-void calc_stats(const double q[], int from, int to,
-double* q_min, int* i_min, double* q_max, int* i_max);
+int read_x(double *x, double x_min, double x_max);
 
 int main(void)
 {
