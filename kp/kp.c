@@ -1,78 +1,97 @@
-﻿#define _CRT_SECURE_NO_WARNINGS
+﻿#define _CRT_SECURE_NO_WARNINGS  // только для MSVC
 #include <locale.h>
 #include <stdio.h>
 #include <math.h>
 
+#define STATE_NORMAL   0
+#define STATE_WARNING  1
+#define N              70
+#define X_MIN          1.0
+#define X_MAX          8.0
+#define Q0             50.0
+#define DELTA_Q        11.0
 
-#define STATE_NORMAL  0
-#define STATE_WARNING 1
-
-/* Прототипы функций */
+// Прототипы функций
 double calc_q(double x);
 int check_state(double q, double q0, double delta_q);
-void print_state(int state);
+int read_x(double* x, double x_min, double x_max);
+void calc_stats(const double q[], int from, int to,
+double* q_min, int* i_min, double* q_max, int* i_max);
 
 int main(void)
 {
-    const double x_min = 1.0, x_max = 8.0;
-    const double q0 = 50.0, delta_q = 11.0;
-    double x = 0.0, q;
-    int state;
+    double x = 0.0, q[N];
+    double q_min = 0.0, q_max = 0.0;
+    int i_min = -1, i_max = -1;
+    int i, state;
 
-    setlocale(LC_CTYPE, "Russian");
+    setlocale(LC_ALL, "");
 
     printf("Мониторинг давления инертного газа в реакторе.\n");
     printf("Программа преобразует давление X в индикатор Q и определяет состояние процесса (НОРМА / ПРЕДУПРЕЖДЕНИЕ).\n");
-    printf("Введите давление X, бар (число от %.0f до %.0f): ", x_min, x_max);
+    printf("Введите %d значений давления X, бар (числа от %.0f до %.0f):\n", N, X_MIN, X_MAX);
 
-    if (scanf("%lf", &x) != 1) {
-        printf("Ошибка: нужно ввести число.\n");
-        return 1;
+    for (i = 0; i < N; i++) {
+        if (!read_x(&x, X_MIN, X_MAX)) {
+            printf("Ошибка: измерение %d, нужно число от %.0f до %.0f.\n", i + 1, X_MIN, X_MAX);
+            return 1;
+        }
+        q[i] = calc_q(x);
+        state = check_state(q[i], Q0, DELTA_Q);
+        printf("%2d: X = %.2f  Q = %.2f  %s\n", i + 1, x, q[i],
+            state == STATE_WARNING ? "ПРЕДУПРЕЖДЕНИЕ" : "НОРМА");
     }
-    if (!(x >= x_min && x <= x_max)) {
-        printf("Ошибка: значение x должно быть в диапазоне от %.0f до %.0f бар.\n",
-            x_min, x_max);
-        return 1;
-    }
 
-    q = calc_q(x);
-    state = check_state(q, q0, delta_q);
+    calc_stats(q, 11, 19, &q_min, &i_min, &q_max, &i_max);
+    printf("Q[11..19]: min = %.2f (индекс %d), max = %.2f (индекс %d)\n",
+        q_min, i_min, q_max, i_max);
 
-    printf("q = %.2f\n", q);
-    print_state(state);
     return 0;
 }
 
-/* Преобразование показания X в индикатор Q */
+
+
+
+
+
+// calc_q: преобразует показание давления X (бар) в индикатор Q.
+
+
 double calc_q(double x)
 {
-    if (x < 2.0) {
+    if (x < 2.0)
         return (x - 2.0) * (x - 2.0) + 10.0;
-    }
-    else if (x <= 5.0) {
+    if (x <= 5.0)
         return 3.0 * (x - 3.5) + 50.0;
-    }
-    else {
-        return 2.0 * sqrt(x - 5.0 + 1.0) + 60.0;
-    }
+    return 2.0 * sqrt(x - 5.0 + 1.0) + 60.0;
 }
 
-/* Определяет состояние процесса по отклонению Q от базового значения q0 */
+
+
+// check_state: определяет состояние процесса по абсолютному отклонению Q от q0.
+
 int check_state(double q, double q0, double delta_q)
 {
-    if (fabs(q - q0) > delta_q) {
+    if (fabs(q - q0) > delta_q)
+    {
         return STATE_WARNING;
     }
-    return STATE_NORMAL;
+    else
+    {
+        return STATE_NORMAL;
+    }
 }
 
-/* Выводит название состояния */
-void print_state(int state)
+
+
+// read_x: читает одно число с консоли и проверяет, что оно в диапазоне [x_min; x_max].
+
+int read_x(double* x, double x_min, double x_max)
 {
-    if (state == STATE_WARNING) {
-        printf("Состояние: ПРЕДУПРЕЖДЕНИЕ\n");
-    }
-    else {
-        printf("Состояние: НОРМА\n");
-    }
+    if (scanf("%lf", x) != 1)
+        return 0;
+    return (*x >= x_min && *x <= x_max);
 }
+
+
+
