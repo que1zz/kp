@@ -56,7 +56,8 @@ $$
 
 ## Блок-схема
 
-![Блок-схема](scheme.png)
+<img width="771" height="1365" alt="scheme" src="https://github.com/user-attachments/assets/648e78e0-4d3a-4f37-9f63-416b1f06a1f5" />
+
 
 ## Функции
 
