@@ -50,10 +50,7 @@ int main(void)
 
 
 
-
-
 // calc_q: преобразует показание давления X (бар) в индикатор Q.
-
 
 double calc_q(double x)
 {
